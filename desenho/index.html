@@ -1,0 +1,155 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Adivinhe o Desenho</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;700;800&display=swap" rel="stylesheet">
+<style>
+/* Adivinhe o Desenho (Mente Acesa). Palco 540x960 escalado.
+   Área segura do TikTok: topo até 135px (nome/ranking), embaixo à esquerda (comentários, ~690–880) e base (botões). */
+:root{color-scheme:dark;--y:#ffd21f;--ink:#1d2340;--glass:rgba(9,13,42,.86)}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0;height:100%;background:#070b24;color:#fff;font-family:"Baloo 2",system-ui,sans-serif;overflow:hidden}
+#wrap{position:fixed;inset:0;display:flex;align-items:center;justify-content:center}
+#stage{position:relative;width:540px;height:960px;flex:none;overflow:hidden;transform-origin:center;
+  background:radial-gradient(420px 300px at 85% 20%,rgba(255,210,31,.10),transparent 70%),radial-gradient(500px 400px at 10% 85%,rgba(94,120,255,.16),transparent 70%),linear-gradient(#0b1030,#0e1540)}
+.ui{position:absolute;z-index:3}
+/* cabeçalho */
+#hd{left:28px;right:28px;top:138px;height:30px;display:flex;align-items:center;gap:8px}
+#hd .tit{flex:1;font-size:19px;font-weight:800;line-height:1;white-space:nowrap}
+#hd .tit em{font-style:normal;color:var(--y)}
+.chip{padding:2px 11px;border-radius:99px;background:rgba(255,255,255,.1);font-size:13px;font-weight:800;white-space:nowrap}
+.chip.x2{background:var(--y);color:#201700}
+#lv{display:none;align-items:center;gap:6px;padding:2px 10px;border-radius:99px;background:rgba(0,0,0,.45);font-size:12px;font-weight:700;white-space:nowrap}
+#lv i{width:8px;height:8px;border-radius:50%;background:#ff4d4d}
+#lv.ok i{background:#3ee07a;box-shadow:0 0 6px #3ee07a}
+.live #lv{display:flex}
+#tb{left:28px;right:28px;top:174px;height:6px;border-radius:9px;background:rgba(255,255,255,.12);overflow:hidden}
+#tb i{display:block;height:100%;width:100%;background:var(--y);border-radius:9px}
+#tb.late i{background:#ff5a4d}
+/* quadro (papel) */
+#quadro{left:28px;top:188px;width:484px;height:330px;border-radius:22px;overflow:hidden;box-shadow:0 12px 34px rgba(0,0,0,.45);
+  background:repeating-linear-gradient(transparent 0 27px,rgba(46,134,222,.12) 27px 28px),#fffdf6}
+#tela{position:absolute;inset:0;width:100%;height:100%}
+#caneta{position:absolute;left:0;top:0;width:58px;height:58px;pointer-events:none;transition:opacity .3s;filter:drop-shadow(2px 4px 3px rgba(0,0,0,.25))}
+#caneta.off{opacity:0}
+#palp{position:absolute;left:12px;bottom:10px;padding:2px 10px;border-radius:99px;background:rgba(29,35,64,.08);color:var(--ink);font-size:13px;font-weight:800}
+/* mascote flutuando no cantinho */
+#masc{position:absolute;right:8px;top:10px;width:76px;height:96px;animation:flutua 3.2s ease-in-out infinite}
+#masc svg{width:100%;height:100%;overflow:visible}
+#masc.pula{animation:pula .7s ease-out 2,flutua 3.2s ease-in-out .7s infinite}
+@keyframes flutua{50%{transform:translateY(-9px) rotate(4deg)}}
+@keyframes pula{40%{transform:translateY(-24px) scale(1.12) rotate(-8deg)}}
+#bal{position:absolute;right:6px;top:110px;width:84px;padding:5px 7px;border-radius:12px;background:var(--ink);color:#fff;font-size:12px;font-weight:700;line-height:1.15;text-align:center;opacity:0;transform:translateY(-6px);transition:.3s}
+#bal:before{content:"";position:absolute;right:34px;top:-6px;border:6px solid transparent;border-top:0;border-bottom-color:var(--ink)}
+#bal.on{opacity:1;transform:none}
+/* palavra escondida */
+#palavra{left:28px;right:28px;top:528px;height:46px;display:flex;justify-content:center;align-items:flex-end;gap:5px}
+.le{width:var(--w,32px);height:42px;border-radius:9px;background:rgba(255,255,255,.08);border-bottom:4px solid rgba(255,255,255,.55);display:grid;place-items:center;font-size:25px;font-weight:800;line-height:1}
+.le.sp{background:none;border:0;width:12px}
+.le.si{background:none;border:0}
+.le.ab{color:var(--y);border-bottom-color:var(--y);animation:abre .5s}
+.le.fim{color:#2fd27a;border-bottom-color:#2fd27a}
+@keyframes abre{40%{transform:translateY(-8px) scale(1.15)}}
+#dicaTxt{left:28px;right:28px;top:578px;text-align:center;font-size:14px;font-weight:700;color:rgba(255,255,255,.75)}
+#dicaTxt b{color:var(--y)}
+/* rankings */
+#rk{left:28px;right:28px;top:604px;display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.rc{padding:7px 11px 8px;border-radius:16px;background:var(--glass)}
+.rc h3{margin:0 0 2px;font-size:14px;font-weight:800;line-height:1.2}
+.rc ol{margin:0;padding:0;list-style:none;font-size:12.5px;font-weight:700;line-height:1.3}
+.rc li{display:flex;gap:5px;white-space:nowrap}
+.rc li span{flex:1;overflow:hidden;text-overflow:ellipsis}
+.rc li b{color:var(--y)}
+.rc .vz{color:rgba(255,255,255,.6);font-weight:600;white-space:normal}
+/* presentes: coluna na direita (os comentários do TikTok ficam à esquerda) */
+#gp{right:28px;top:700px;width:96px;padding:5px 6px;border-radius:18px;background:rgba(38,42,62,.72);display:grid;gap:3px}
+.gi{height:42px;display:flex;align-items:center;gap:6px}
+.gi .ic{position:relative;width:36px;height:36px;flex:none}
+.gi img{width:36px;height:36px;object-fit:contain;filter:drop-shadow(0 2px 3px rgba(0,0,0,.4))}
+.gi .n{position:absolute;right:-6px;bottom:-4px;min-width:18px;padding:0 4px;border-radius:99px;background:rgba(0,0,0,.8);font-size:11px;font-weight:800;line-height:15px;text-align:center}
+.gi b{font-size:11.5px;font-weight:800;line-height:1.05;text-transform:uppercase}
+.gi.hit .ic{animation:hit .8s}
+@keyframes hit{30%{transform:scale(1.35) rotate(-8deg)}60%{transform:scale(.95)}}
+/* avisos */
+.toast{left:50%;top:196px;max-width:460px;display:flex;align-items:center;gap:9px;padding:7px 15px 7px 9px;border-radius:99px;background:var(--glass);border:1.5px solid rgba(255,210,31,.55);font-size:15px;font-weight:700;line-height:1.2;white-space:nowrap;transform:translate(-50%,-16px);opacity:0;transition:.35s;z-index:5}
+.toast span{overflow:hidden;text-overflow:ellipsis}
+.toast.on{transform:translate(-50%,0);opacity:1}
+.toast img{width:28px;height:28px;flex:none;object-fit:contain}
+.toast img[src=""]{display:none}
+.banner{left:60px;right:60px;top:404px;display:grid;place-content:center;text-align:center;opacity:0;transform:scale(.7);transition:.3s;pointer-events:none;z-index:6}
+.banner.on{opacity:1;transform:none}
+.banner>div{background:rgba(6,10,36,.92);padding:8px 22px 10px;border-radius:24px;border:2px solid rgba(255,210,31,.5)}
+.banner small{display:block;font-size:16px;font-weight:700;color:rgba(255,255,255,.8)}
+.banner strong{display:block;margin:0;font-size:34px;font-weight:800;line-height:1.05;color:var(--y);text-shadow:0 3px 0 #8a5a00}
+#fx{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;z-index:7}
+/* teste (não aparece na live) */
+#test{position:fixed;right:10px;bottom:10px;z-index:9;display:flex;flex-wrap:wrap;gap:6px;max-width:330px;justify-content:flex-end}
+#test button{font:700 14px "Baloo 2",sans-serif;min-height:40px;padding:6px 11px;border-radius:12px;border:0;background:#26307a;color:#fff;cursor:pointer}
+#test button:focus-visible{outline:3px solid var(--y)}
+#test .main{background:var(--y);color:#201700}
+#test.min button:not(.main){display:none}
+:root.live #test{display:none}
+@media (prefers-reduced-motion:reduce){#masc,.toast,.banner,#bal{animation:none;transition:none}}
+</style>
+</head>
+<body>
+<div id="wrap"><div id="stage">
+  <div class="ui" id="hd"><div class="tit">Adivinhe o <em>desenho</em></div><div id="lv"><i></i><span>sem conector</span></div><div class="chip" id="rod">Rodada 1</div></div>
+  <div class="ui" id="tb"><i id="tf"></i></div>
+  <div class="ui" id="quadro">
+    <canvas id="tela"></canvas>
+    <svg id="caneta" viewBox="0 0 58 58" aria-hidden="true">
+      <g transform="rotate(45 29 29)">
+        <rect x="23" y="-6" width="12" height="40" rx="2" fill="#ffd21f" stroke="#1d2340" stroke-width="2"/>
+        <rect x="23" y="-10" width="12" height="7" rx="2" fill="#ff8fc4" stroke="#1d2340" stroke-width="2"/>
+        <path d="M23 34 L29 47 L35 34 Z" fill="#f5c97a" stroke="#1d2340" stroke-width="2" stroke-linejoin="round"/>
+        <path d="M27 43 L29 47 L31 43 Z" fill="#1d2340"/>
+      </g>
+    </svg>
+    <div id="palp">💬 0 palpites</div>
+    <div id="masc">
+      <svg viewBox="0 0 76 96" aria-label="Mente Acesa">
+        <ellipse cx="38" cy="92" rx="18" ry="3" fill="rgba(0,0,0,.12)"/>
+        <circle cx="38" cy="34" r="30" fill="#ffd21f" stroke="#1d2340" stroke-width="3"/>
+        <circle cx="27" cy="22" r="8" fill="#fff7b0" opacity=".8"/>
+        <rect x="25" y="62" width="26" height="8" rx="3" fill="#9aa3b5" stroke="#1d2340" stroke-width="2.5"/>
+        <rect x="27" y="70" width="22" height="7" rx="3" fill="#7f889c" stroke="#1d2340" stroke-width="2.5"/>
+        <rect x="31" y="77" width="14" height="6" rx="3" fill="#5d6577" stroke="#1d2340" stroke-width="2.5"/>
+        <ellipse cx="28" cy="36" rx="4" ry="5.5" fill="#1d2340"/><ellipse cx="48" cy="36" rx="4" ry="5.5" fill="#1d2340"/>
+        <circle cx="29.5" cy="34" r="1.5" fill="#fff"/><circle cx="49.5" cy="34" r="1.5" fill="#fff"/>
+        <path d="M29 46 Q38 54 47 46" fill="none" stroke="#1d2340" stroke-width="3" stroke-linecap="round"/>
+        <circle cx="21" cy="45" r="3.5" fill="#ff8fc4" opacity=".7"/><circle cx="55" cy="45" r="3.5" fill="#ff8fc4" opacity=".7"/>
+      </svg>
+    </div>
+    <div id="bal"></div>
+  </div>
+  <div class="ui" id="palavra"></div>
+  <div class="ui" id="dicaTxt">Comente o que é o desenho!</div>
+  <div class="ui" id="rk">
+    <div class="rc"><h3>🏆 Quem mais acertou</h3><ol id="rkA"></ol></div>
+    <div class="rc"><h3>❤️ Quem mais curtiu</h3><ol id="rkC"></ol></div>
+  </div>
+  <div class="ui" id="gp">
+    <div class="gi" id="g0"><div class="ic"><img src="presentes/rosa.png" alt=""><span class="n">0</span></div><b>Dica</b></div>
+    <div class="gi" id="g1"><div class="ic"><img src="presentes/mao.png" alt=""><span class="n">0</span></div><b>Termina</b></div>
+    <div class="gi" id="g2"><div class="ic"><img src="presentes/pistola.png" alt=""><span class="n">0</span></div><b>Pula</b></div>
+    <div class="gi" id="g3"><div class="ic"><img src="presentes/galaxia.png" alt=""><span class="n">0</span></div><b>x2 +<br>fogos</b></div>
+  </div>
+  <div class="ui toast" id="toast"><img id="toastI" src="" alt=""><span id="toastT"></span></div>
+  <div class="ui banner" id="banner"></div>
+  <canvas id="fx"></canvas>
+</div></div>
+<div id="test" class="min">
+  <button data-t="certo">Acerta</button><button data-t="quase">Quase</button><button data-t="erro">Erra</button>
+  <button data-g="1">Rosa</button><button data-g="100">Mão com coração</button><button data-g="500">Pistola</button><button data-g="1000">Galáxia</button>
+  <button data-l="1">Curtidas</button>
+  <button class="main" id="tg">Testar</button>
+</div>
+<script src="desenhos.js"></script>
+<script src="motor.js"></script>
+<script src="jogo.js"></script>
+</body>
+</html>
