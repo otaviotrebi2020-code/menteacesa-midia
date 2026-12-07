@@ -70,6 +70,7 @@
   const agora = () => ac.currentTime + 0.01;
   window.Som = {
     liga,
+    abaixa(sim) { if (!ac) return; musGain.gain.setTargetAtTime(sim ? VOL_MUS * 0.3 : VOL_MUS, ac.currentTime, 0.15); }, // música baixa enquanto o narrador fala
     palpite() { if (!pronto() || performance.now() - ultPalp < 140) return; ultPalp = performance.now(); tom(1400 + Math.random() * 400, agora(), 0.06, { vol: 0.05 }); },
     curtida() { if (!pronto() || performance.now() - ultCurt < 220) return; ultCurt = performance.now(); const t = agora(); tom(500 + Math.random() * 200, t, 0.12, { vol: 0.12, ate: 1100 }); },
     quase() { if (!pronto()) return; const t = agora(); tom(520, t, 0.35, { tipo: "triangle", vol: 0.18, ate: 260 }); },
