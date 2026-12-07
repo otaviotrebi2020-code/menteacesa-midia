@@ -22,6 +22,8 @@ html,body{margin:0;height:100%;background:#070b24;color:#fff;font-family:"Baloo 
 #hd .tit em{font-style:normal;color:var(--y)}
 .chip{padding:2px 11px;border-radius:99px;background:rgba(255,255,255,.1);font-size:13px;font-weight:800;white-space:nowrap}
 .chip.x2{background:var(--y);color:#201700}
+#somchip{background:#ff4d6d;cursor:pointer}
+.som #somchip{display:none}
 #lv{display:none;align-items:center;gap:6px;padding:2px 10px;border-radius:99px;background:rgba(0,0,0,.45);font-size:12px;font-weight:700;white-space:nowrap}
 #lv i{width:8px;height:8px;border-radius:50%;background:#ff4d4d}
 #lv.ok i{background:#3ee07a;box-shadow:0 0 6px #3ee07a}
@@ -97,7 +99,7 @@ html,body{margin:0;height:100%;background:#070b24;color:#fff;font-family:"Baloo 
 </head>
 <body>
 <div id="wrap"><div id="stage">
-  <div class="ui" id="hd"><div class="tit">Adivinhe o <em>desenho</em></div><div id="lv"><i></i><span>sem conector</span></div><div class="chip" id="rod">Rodada 1</div></div>
+  <div class="ui" id="hd"><div class="tit">Adivinhe o <em>desenho</em></div><div id="lv"><i></i><span>sem conector</span></div><div class="chip" id="somchip">🔇 clique pro som</div><div class="chip" id="rod">Rodada 1</div></div>
   <div class="ui" id="tb"><i id="tf"></i></div>
   <div class="ui" id="quadro">
     <canvas id="tela"></canvas>
@@ -150,6 +152,7 @@ html,body{margin:0;height:100%;background:#070b24;color:#fff;font-family:"Baloo 
 </div>
 <script src="desenhos.js"></script>
 <script src="motor.js"></script>
+<script src="som.js"></script>
 <script src="jogo.js"></script>
 </body>
 </html>

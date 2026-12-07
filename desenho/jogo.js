@@ -93,7 +93,7 @@
     $("palp").textContent = "💬 0 palpites";
     $("dicaTxt").innerHTML = `Comente o que é o desenho! <b>${letras().filter((l) => l.letra).length} letras</b>`;
     $("caneta").classList.remove("off");
-    desenhaPalavra(false); fala(pick(["O que será que eu tô desenhando?", "Adivinha aí!", "Hmm… que será?", "Comenta o que é!"]));
+    Som.nova(); desenhaPalavra(false); fala(pick(["O que será que eu tô desenhando?", "Adivinha aí!", "Hmm… que será?", "Comenta o que é!"]));
     sujo = true;
   };
 
@@ -105,6 +105,7 @@
     const linha = pulou ? "pergunta pulada!" : ganhadores.length ? `1º: ${ganhadores[0]}${ganhadores.length > 1 ? ` · +${ganhadores.length - 1}` : ""}` : "ninguém acertou";
     $("banner").innerHTML = `<div><small>Era…</small><strong>${esc(cur.palavra)}</strong><small>${esc(linha)}</small></div>`;
     $("banner").classList.add("on");
+    Som.fim(ganhadores.length > 0);
     if (ganhadores.length) { masc("pula"); fogos(1); }
     desenhaRanking();
   };
@@ -164,20 +165,20 @@
     const user = String(e.user).slice(0, 22);
     if (e.type === "comment") {
       if (estado !== "d" || acertou.has(user)) return;
-      palpites++; $("palp").textContent = `💬 ${palpites} palpite${palpites > 1 ? "s" : ""}`;
+      Som.palpite(); palpites++; $("palp").textContent = `💬 ${palpites} palpite${palpites > 1 ? "s" : ""}`;
       const r = confere(e.text);
       if (r === 2) {
         const p = (primeiro ? 5 : 10) * (dbl ? 2 : 1);
         acertou.set(user, p); pts.set(user, (pts.get(user) || 0) + p); rankingDepois();
         if (!primeiro) {
-          primeiro = user; masc("pula"); fala(`${user} acertou! 🎉`, 4000);
+          primeiro = user; Som.acerto(); masc("pula"); fala(`${user} acertou! 🎉`, 4000);
           toast(`<b>${esc(user)}</b> acertou primeiro! +${p}`);
           vel = Math.max(vel, (d.total - prog) / 1.5); // termina o desenho rapidinho
           tLeft = Math.min(tLeft, 6); // quem acertar nesses segundos ganha +5
-        } else toast(`<b>${esc(user)}</b> também acertou! +${p}`);
-      } else if (r === 1 && Math.random() < 0.6) fala(`Quase, ${user}!`, 2200);
+        } else { Som.tambem(); toast(`<b>${esc(user)}</b> também acertou! +${p}`); }
+      } else if (r === 1 && Math.random() < 0.6) { Som.quase(); fala(`Quase, ${user}!`, 2200); }
     } else if (e.type === "like") {
-      curt.set(user, (curt.get(user) || 0) + (e.count || 1)); rankingDepois();
+      Som.curtida(); curt.set(user, (curt.get(user) || 0) + (e.count || 1)); rankingDepois();
     } else if (e.type === "gift") {
       const coins = Math.max(1, (e.coins || 1) * (e.count || 1)), cat = catDe(coins);
       const nome = e.gift ? esc(e.gift) : `${coins} moeda${coins > 1 ? "s" : ""}`;
@@ -186,7 +187,7 @@
       else if (cat === 2 && estado === "d") { efeito = " · pulou o desenho!"; fimRodada(true); }
       else if (cat === 1 && estado === "d") { vel = Math.max(vel, (d.total - prog) / 1.2); efeito = " · terminou o desenho!"; fala("Tá bom, vou terminar! ✏️"); }
       else if (estado === "d") { efeito = abreLetra() ? " · abriu uma letra!" : ""; fala(`Valeu, ${user}! 🌹`, 2500); }
-      nGift[cat]++; $("g" + cat).querySelector(".n").textContent = nGift[cat]; pulsa(cat);
+      Som.presente(cat); nGift[cat]++; $("g" + cat).querySelector(".n").textContent = nGift[cat]; pulsa(cat);
       const fixo = (e.coins || 0) === PRES[cat][1] ? `presentes/${PRES[cat][0]}.png` : "";
       toast(`<b>${esc(user)}</b> mandou ${nome}${efeito}`, fixo || e.img || `presentes/${PRES[cat][0]}.png`);
     }
@@ -232,7 +233,7 @@
       tPassou += dt;
       if (prog < d.total + 30) { prog = Math.min(d.total + 30, prog + vel * dt); sujo = true; if (prog >= d.total) caneta.classList.add("off"); } // +30: as últimas cores aparecem
       // dicas automáticas: uma letra aos 30 s e outra aos 42 s
-      if ((tPassou > 30 && abertas.size < 1) || (tPassou > 42 && abertas.size < 2)) { if (abreLetra()) fala("Vou dar uma dica…"); else abertas.add(-1 - abertas.size); }
+      if ((tPassou > 30 && abertas.size < 1) || (tPassou > 42 && abertas.size < 2)) { if (abreLetra()) { Som.letra(); fala("Vou dar uma dica…"); } else abertas.add(-1 - abertas.size); }
       if (tLeft <= 0) fimRodada(false);
     } else if (tLeft <= 0) { $("banner").classList.remove("on"); novaRodada(); }
     if (tick > 0.1) {
