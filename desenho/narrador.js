@@ -1,17 +1,7 @@
-// Narrador: o Mente Acesa fala em voz alta (voz do navegador, em português).
-// Narrador.diz(texto, prioridade) — prioridade 3 = importante (acerto, presente), 1 = conversa (pode ser descartada).
-// Nada que vem do chat é lido sem passar pelo filtro (palavrão, link, número, texto comprido).
+// Narrador: o Mente Acesa fala com voz gravada (voz/*.mp3).
+// Narrador.diz(fala, prioridade) — prioridade 3 = importante (acerto, presente), 1 = conversa (pode ser descartada).
+// Nada do chat é lido em voz alta; nome() e palpite() filtram o que aparece no balão.
 (() => {
-  const sint = window.speechSynthesis;
-  let voz = null;
-  const escolheVoz = () => {
-    const vs = (sint && sint.getVoices()) || [];
-    const pt = vs.filter((v) => /^pt(-|_)?BR/i.test(v.lang)), qualquerPt = vs.filter((v) => /^pt/i.test(v.lang));
-    const pref = ["Francisca", "Thalita", "Brenda", "Leila", "Antonio", "Google português do Brasil", "Luciana", "Maria"];
-    voz = pref.map((n) => pt.find((v) => v.name.includes(n))).find(Boolean) || pt.find((v) => /natural|online/i.test(v.name)) || pt[0] || qualquerPt[0] || null;
-  };
-  if (sint) { escolheVoz(); sint.onvoiceschanged = escolheVoz; }
-
   // ---------------------------------------------------------------- filtro do que pode ser lido em voz alta
   const RUINS = ["porra", "caralh", "buceta", "boceta", "puta", "puto", "merda", "foda", "fode", "fdp", "vsf", "pqp", "tnc", "cu", "cuzao", "viado", "bicha",
     "arromb", "piroca", "pau", "rola", "xota", "xoxota", "bosta", "corno", "vagabund", "vadia", "prostitut", "penis", "vagina", "sexo", "nude", "nudes",
@@ -34,26 +24,29 @@
     return p.toLowerCase();
   };
 
-  // ---------------------------------------------------------------- fila de falas
+  // ---------------------------------------------------------------- fila de falas (voz gravada, arquivos em voz/*.mp3)
+  const cache = {};
+  const clip = (k) => cache[k] || (cache[k] = Object.assign(new Audio("voz/" + k + ".mp3"), { preload: "auto" }));
+  ["inicio1", "inicio2", "inicio3", "inicio4", "acerto1", "acerto2", "acerto3", "quase1", "quase2", "dica1", "dica2"].forEach(clip); // já deixa carregado
   const fila = []; let falando = false, ultimoFim = 0;
   const proxima = () => {
     if (falando || !fila.length) return;
     fila.sort((a, b) => b.p - a.p);
     const { t } = fila.shift();
-    const u = new SpeechSynthesisUtterance(t);
-    u.lang = "pt-BR"; if (voz) u.voice = voz; u.rate = 1.08; u.pitch = 1.12; u.volume = 1;
+    const a = clip(t);
     falando = true; window.Som && Som.abaixa && Som.abaixa(true);
-    const fim = () => { if (!falando) return; falando = false; ultimoFim = performance.now(); window.Som && Som.abaixa && Som.abaixa(false); setTimeout(proxima, 250); };
-    u.onend = fim; u.onerror = fim; setTimeout(fim, 9000 + t.length * 90); // garante que nunca trava
-    try { sint.speak(u); } catch (_) { fim(); }
+    let seg = 0;
+    const fim = () => { if (!falando) return; falando = false; clearTimeout(seg); ultimoFim = performance.now(); window.Som && Som.abaixa && Som.abaixa(false); setTimeout(proxima, 300); };
+    a.onended = fim; a.onerror = fim; seg = setTimeout(fim, 9000); // garante que nunca trava
+    try { a.currentTime = 0; a.volume = 1; const pr = a.play(); if (pr && pr.catch) pr.catch(fim); } catch (_) { fim(); }
   };
-  const LIGADO = /voz/.test(location.hash); // voz desligada (só liga com #live-voz no link)
-  const diz = (texto, p = 2) => {
-    if (!LIGADO || !sint || !texto) return false;
-    if (p <= 1 && (falando || fila.length >= 1)) return false; // conversa só quando está quieto
-    if (p === 2 && fila.length >= 3) return false;
-    if (fila.length >= 5) fila.splice(fila.findIndex((f) => f.p < p), 1);
-    fila.push({ t: texto, p }); proxima(); return true;
+  // diz("acerto1", 3): toca a fala gravada. Prioridade 1 = conversa (só se estiver quieto).
+  const diz = (k, p = 2) => {
+    if (!k) return false;
+    if (p <= 1 && (falando || fila.length >= 1)) return false;
+    if (p === 2 && fila.length >= 2) return false;
+    if (fila.length >= 4) fila.splice(fila.findIndex((f) => f.p < p), 1);
+    fila.push({ t: k, p }); proxima(); return true;
   };
   window.Narrador = { diz, nome, palpite, limpo, ocupado: () => falando || fila.length > 0, quieto: () => performance.now() - ultimoFim };
 })();
