@@ -57,16 +57,20 @@ html,body{margin:0;height:100%;background:#070b24;color:#fff;font-family:"Baloo 
 .le.ab{color:var(--y);border-bottom-color:var(--y);animation:abre .5s}
 .le.fim{color:#2fd27a;border-bottom-color:#2fd27a}
 @keyframes abre{40%{transform:translateY(-8px) scale(1.15)}}
-#dicaTxt{left:21px;right:21px;top:780px;text-align:center;font-size:14px;line-height:1.15;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-weight:700;color:rgba(255,255,255,.75)}
+#dicaTxt{left:21px;right:21px;top:782px;text-align:center;font-size:14px;line-height:1.15;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-weight:700;color:rgba(255,255,255,.75)}
 #dicaTxt b{color:var(--y)}
-/* rankings: duas linhas curtinhas */
-#rk{left:21px;right:21px;top:806px;display:grid;gap:5px}
-.rl{height:27px;display:flex;align-items:center;gap:7px;padding:0 10px;border-radius:99px;background:var(--glass);font-size:13px;font-weight:700;white-space:nowrap;overflow:hidden}
-.rl>i{font-style:normal;flex:none}
-.rl span{overflow:hidden;text-overflow:ellipsis}
-.rl span+span:before{content:"·";margin-right:7px;color:rgba(255,255,255,.35)}
-.rl b{color:var(--y)}
-.rl .vz{color:rgba(255,255,255,.6);font-weight:600}
+/* ranking em cima, à esquerda (a lista de presentes do TikTok fica à direita) */
+#rk{left:21px;width:298px;top:196px;height:180px;padding:9px 14px 8px;border-radius:18px;background:var(--glass);border:1.5px solid rgba(255,210,31,.35);display:flex;flex-direction:column}
+#rk h3{margin:0 0 3px;font-size:17px;font-weight:800;line-height:1.1}
+#rk h3 em{font-style:normal;color:var(--y)}
+#rk ol{flex:1;margin:0;padding:0;list-style:none;font-size:15px;font-weight:700;line-height:1.5}
+#rk li{display:flex;gap:7px;white-space:nowrap}
+#rk li i{font-style:normal;width:22px;text-align:center;flex:none}
+#rk li span{flex:1;overflow:hidden;text-overflow:ellipsis}
+#rk li b{color:var(--y)}
+#rk .vz{color:rgba(255,255,255,.6);font-weight:600;white-space:normal;line-height:1.25}
+#rkC{font-size:12.5px;font-weight:700;color:rgba(255,255,255,.85);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;border-top:1px solid rgba(255,255,255,.12);padding-top:3px}
+#rkC b{color:#ff7a93}
 /* avisos */
 .toast{left:50%;top:442px;max-width:470px;display:flex;align-items:center;gap:9px;padding:7px 15px 7px 9px;border-radius:99px;background:var(--glass);border:1.5px solid rgba(255,210,31,.55);font-size:15px;font-weight:700;line-height:1.2;white-space:nowrap;transform:translate(-50%,-16px);opacity:0;transition:.35s;z-index:5}
 .toast span{overflow:hidden;text-overflow:ellipsis}
@@ -124,8 +128,9 @@ html,body{margin:0;height:100%;background:#070b24;color:#fff;font-family:"Baloo 
   <div class="ui" id="palavra"></div>
   <div class="ui" id="dicaTxt">Comente o que é o desenho!</div>
   <div class="ui" id="rk">
-    <div class="rl" id="rkA"></div>
-    <div class="rl" id="rkC"></div>
+    <h3>🏆 <em>Ranking</em></h3>
+    <ol id="rkA"></ol>
+    <div id="rkC"></div>
   </div>
   <div class="ui toast" id="toast"><img id="toastI" src="" alt=""><span id="toastT"></span></div>
   <div class="ui banner" id="banner"></div>
@@ -133,7 +138,7 @@ html,body{margin:0;height:100%;background:#070b24;color:#fff;font-family:"Baloo 
 </div></div>
 <div id="test" class="min">
   <button data-t="certo">Acerta</button><button data-t="quase">Quase</button><button data-t="erro">Erra</button>
-  <button data-g="1">Rosa</button><button data-g="100">Mão com coração</button><button data-g="500">Pistola</button><button data-g="1000">Galáxia</button>
+  <button data-g="1">Rosa</button><button data-g="100">Mão com coração</button><button data-g="500">Pistola</button><button data-gn="Mini Dino">Mini Dino</button><button data-gn="Ilha">Ilha</button><button data-g="1000">Galáxia</button>
   <button data-l="1">Curtidas</button><button data-c="oi">Oi</button><button data-c="como joga?">Como joga</button><button data-j="1">Entrou</button>
   <button class="main" id="tg">Testar</button>
 </div>

@@ -60,7 +60,7 @@
   // ---------------------------------------------------------------- estado
   let cur = null, d = null, prog = 0, vel = 1, estado = "d", tLeft = T_RODADA, tPassou = 0, rodada = 0;
   let acertou = new Map(), primeiro = null, abertas = new Set(), dbl = false, dblNext = false, palpites = 0;
-  const pts = new Map(), curt = new Map(), nGift = [0, 0, 0, 0];
+  const pts = new Map(), curt = new Map(), bonus = new Map(), nGift = [0, 0, 0, 0];
 
   const letras = () => [...cur.palavra].map((ch, i) => ({ ch, i, letra: /[A-ZÀ-Ü0-9]/i.test(ch) }));
   const desenhaPalavra = (fim) => {
@@ -157,12 +157,14 @@
     toastOn = true; $("toastI").src = it[1] || ""; $("toastT").innerHTML = it[0]; t.classList.add("on");
     setTimeout(() => { t.classList.remove("on"); setTimeout(proxToast, 350); }, 2400);
   };
-  const top3 = (m) => [...m.entries()].sort((a, b) => b[1] - a[1]).slice(0, 3);
+  const topN = (m, n) => [...m.entries()].sort((a, b) => b[1] - a[1]).slice(0, n);
+  const top3 = (m) => topN(m, 3);
   const desenhaRanking = () => {
-    const a = top3(pts), c = top3(curt);
+    const a = topN(pts, 5), c = topN(curt, 1);
     const k = (p) => (p >= 1000 ? (p / 1000).toFixed(1).replace(".0", "") + "k" : p);
-    $("rkA").innerHTML = "<i>🏆</i>" + (a.length ? a.map(([u, p]) => `<span>${esc(u)} <b>${p}</b></span>`).join("") : `<span class="vz">Acerte o desenho e entre aqui!</span>`);
-    $("rkC").innerHTML = "<i>❤️</i>" + (c.length ? c.map(([u, p]) => `<span>${esc(u)} <b>${k(p)}</b></span>`).join("") : `<span class="vz">Curta a live e entre aqui!</span>`);
+    const med = ["🥇", "🥈", "🥉", "4º", "5º"];
+    $("rkA").innerHTML = a.length ? a.map(([u, p], i) => `<li><i>${med[i]}</i><span>${esc(u)}</span><b>${k(p)}</b></li>`).join("") : `<li class="vz">Acerte o desenho e entre no ranking!</li>`;
+    $("rkC").innerHTML = c.length ? `❤️ Mais curtiu: <span>${esc(c[0][0])}</span> <b>${k(c[0][1])}</b>` : `❤️ Curta a live!`;
   };
   let rkT = 0;
   const rankingDepois = () => { if (!rkT) rkT = setTimeout(() => { rkT = 0; desenhaRanking(); }, 600); };
@@ -204,7 +206,9 @@
       Som.palpite(); palpites++; ultPalpite = performance.now(); $("palp").textContent = `💬 ${palpites} palpite${palpites > 1 ? "s" : ""}`;
       const r = confere(e.text);
       if (r === 2) {
-        const p = (primeiro ? 5 : 10) * (dbl ? 2 : 1);
+        const extra = bonus.get(user) || 0; bonus.delete(user); // bônus do Mini Dino / Ilha / Galáxia
+        const p = (primeiro ? 5 : 10) + extra;
+        if (extra) { fogos(extra >= 1000 ? 4 : 1); }
         acertou.set(user, p); pts.set(user, (pts.get(user) || 0) + p); rankingDepois();
         if (!primeiro) {
           primeiro = user; Som.acerto(); masc("pula"); fala(`${user} acertou! 🎉`, 4000); voz(pick(["acerto1", "acerto2", "acerto3"]), 3);
@@ -227,15 +231,23 @@
     } else if (e.type === "share") {
       if (pode("share", 10)) voz("compart", 2);
     } else if (e.type === "gift") {
-      const coins = Math.max(1, (e.coins || 1) * (e.count || 1)), cat = catDe(coins);
+      const qtd = Math.max(1, e.count || 1), coins = Math.max(1, (e.coins || 1) * qtd), gn = norm(e.gift || "");
       const nome = e.gift ? esc(e.gift) : `${coins} moeda${coins > 1 ? "s" : ""}`;
+      // Mini Dino = +50, Ilha = +100, Galáxia = +1000 pontos no próximo acerto de quem mandou
+      const bon = /dino/.test(gn) ? 50 : /ilha|island/.test(gn) ? 100 : /galax/.test(gn) || (!gn && (e.coins || 0) >= 1000) ? 1000 : 0;
+      if (bon) {
+        const v = bon * qtd; bonus.set(user, (bonus.get(user) || 0) + v);
+        Som.presente(bon >= 1000 ? 3 : 1); masc("pula"); if (bon >= 1000) fogos(4);
+        fala(`${user}, se acertar ganha +${v}! 🤩`, 3500);
+        toast(`<b>${esc(user)}</b> mandou ${nome} · acertando ganha <b>+${v}</b>!`, e.img || (bon >= 1000 ? "presentes/galaxia.png" : ""));
+        return;
+      }
+      const cat = Math.min(2, catDe(coins));
       let efeito = "";
-      if (cat === 3) { if (estado === "d") { dbl = true; $("rod").textContent = `Rodada ${rodada} · x2`; $("rod").className = "chip x2"; } else dblNext = true; efeito = " · pontos x2!"; fogos(4); masc("pula"); fala("UAU! Valeu demais! 🤩", 3500); }
-      else if (cat === 2 && estado === "d") { efeito = " · pulou o desenho!"; fimRodada(true); }
+      if (cat === 2 && estado === "d") { efeito = " · pulou o desenho!"; fimRodada(true); }
       else if (cat === 1 && estado === "d") { vel = Math.max(vel, (d.total - prog) / 1.2); efeito = " · terminou o desenho!"; fala("Tá bom, vou terminar! ✏️"); }
       else if (estado === "d") { efeito = abreLetra() ? " · abriu uma letra!" : ""; fala(`Valeu, ${user}! 🌹`, 2500); }
-      const n = nm(user);
-      voz(cat === 3 ? "dobro" : cat === 2 ? "pula" : cat === 1 ? "termina" : efeito ? "rosa" : "", 3);
+      voz(cat === 2 ? "pula" : cat === 1 ? "termina" : efeito ? "rosa" : "", 3);
       Som.presente(cat); nGift[cat]++;
       const fixo = (e.coins || 0) === PRES[cat][1] ? `presentes/${PRES[cat][0]}.png` : "";
       toast(`<b>${esc(user)}</b> mandou ${nome}${efeito}`, fixo || e.img || `presentes/${PRES[cat][0]}.png`);
@@ -267,6 +279,7 @@
     if (b.dataset.t === "quase") live({ type: "comment", user: u, text: norm(cur.palavra).slice(0, -1) + "x" });
     if (b.dataset.t === "erro") live({ type: "comment", user: u, text: pick(["casa", "bola", "uva", "sei la", "kkkk"]) });
     if (b.dataset.g) live({ type: "gift", user: pick(NOMES), coins: +b.dataset.g, gift: { 1: "Rosa", 100: "Mão com coração", 500: "Pistola", 1000: "Galáxia" }[b.dataset.g] });
+    if (b.dataset.gn) live({ type: "gift", user: "ana", coins: b.dataset.gn === "Ilha" ? 100 : 50, gift: b.dataset.gn });
     if (b.dataset.l) live({ type: "like", user: pick(NOMES), count: 15 });
     if (b.dataset.c) live({ type: "comment", user: u, text: b.dataset.c });
     if (b.dataset.j) live({ type: "join", user: u });
