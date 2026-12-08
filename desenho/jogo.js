@@ -13,7 +13,7 @@
 
   // ---------------------------------------------------------------- palco e quadro
   const stage = $("stage"), cv = $("tela"), ctx = cv.getContext("2d"), fx = $("fx"), fctx = fx.getContext("2d");
-  const QW = 498, QH = 288, LADO = 268, OX = (QW - LADO) / 2 - 22, OY = (QH - LADO) / 2;
+  const QW = 498, QH = 290, LADO = 268, OX = (QW - LADO) / 2 - 22, OY = (QH - LADO) / 2;
   let escala = 1, pr = 1;
   const fit = () => {
     escala = Math.min(innerWidth / 540, innerHeight / 960);
@@ -64,7 +64,7 @@
 
   const letras = () => [...cur.palavra].map((ch, i) => ({ ch, i, letra: /[A-ZÀ-Ü0-9]/i.test(ch) }));
   const desenhaPalavra = (fim) => {
-    const ls = letras(), n = ls.length, w = Math.max(14, Math.min(32, (296 - n * 5) / n));
+    const ls = letras(), n = ls.length, w = Math.max(16, Math.min(36, (498 - n * 5) / n));
     $("palavra").innerHTML = ls.map((l) => {
       if (l.ch === " ") return `<div class="le sp"></div>`;
       if (!l.letra) return `<div class="le si" style="--w:${w * 0.5}px">${esc(l.ch)}</div>`;

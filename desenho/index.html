@@ -8,8 +8,8 @@
 <link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;700;800&display=swap" rel="stylesheet">
 <style>
 /* Adivinhe o Desenho (Mente Acesa). Palco 540x960 escalado.
-   Feito pra proporção do LIVE Studio: topo até ~190px é do TikTok (nome/ranking); canto direito de cima (x 331–519, y 187–387)
-   fica livre pra lista de presentes do próprio TikTok; embaixo (comentários ~690 pra baixo e botões) fica livre também. */
+   Topo até ~190px é do TikTok; faixa 190–380 fica livre pra lista de presentes (colocada no LIVE Studio).
+   Desenho no meio, palavra e rankings embaixo. */
 :root{color-scheme:dark;--y:#ffd21f;--ink:#1d2340;--glass:rgba(9,13,42,.86)}
 *{box-sizing:border-box;min-width:0}
 html,body{margin:0;height:100%;background:#070b24;color:#fff;font-family:"Baloo 2",system-ui,sans-serif;overflow:hidden}
@@ -18,7 +18,7 @@ html,body{margin:0;height:100%;background:#070b24;color:#fff;font-family:"Baloo 
   background:radial-gradient(420px 300px at 85% 20%,rgba(255,210,31,.10),transparent 70%),radial-gradient(500px 400px at 10% 85%,rgba(94,120,255,.16),transparent 70%),linear-gradient(#0b1030,#0e1540)}
 .ui{position:absolute;z-index:3}
 /* cabeçalho */
-#hd{left:24px;width:296px;top:198px;height:30px;display:flex;align-items:center;gap:8px}
+#hd{left:21px;right:21px;top:384px;height:30px;display:flex;align-items:center;gap:8px}
 #hd .tit{flex:1;font-size:20px;font-weight:800;line-height:1;white-space:nowrap}
 #hd .tit em{font-style:normal;color:var(--y)}
 .chip{padding:2px 11px;border-radius:99px;background:rgba(255,255,255,.1);font-size:13px;font-weight:800;white-space:nowrap}
@@ -30,11 +30,11 @@ html,body{margin:0;height:100%;background:#070b24;color:#fff;font-family:"Baloo 
 #lv i{width:8px;height:8px;border-radius:50%;background:#ff4d4d}
 #lv.ok i{background:#3ee07a;box-shadow:0 0 6px #3ee07a}
 .live #lv{display:flex}
-#tb{left:24px;width:296px;top:234px;height:6px;border-radius:9px;background:rgba(255,255,255,.12);overflow:hidden}
+#tb{left:21px;right:21px;top:418px;height:6px;border-radius:9px;background:rgba(255,255,255,.12);overflow:hidden}
 #tb i{display:block;height:100%;width:100%;background:var(--y);border-radius:9px}
 #tb.late i{background:#ff5a4d}
 /* quadro (papel) */
-#quadro{left:21px;top:398px;width:498px;height:288px;border-radius:22px;overflow:hidden;box-shadow:0 12px 34px rgba(0,0,0,.45);
+#quadro{left:21px;top:432px;width:498px;height:290px;border-radius:22px;overflow:hidden;box-shadow:0 12px 34px rgba(0,0,0,.45);
   background:repeating-linear-gradient(transparent 0 27px,rgba(46,134,222,.12) 27px 28px),#fffdf6}
 #tela{position:absolute;inset:0;width:100%;height:100%}
 #caneta{position:absolute;left:0;top:0;width:58px;height:58px;pointer-events:none;transition:opacity .3s;filter:drop-shadow(2px 4px 3px rgba(0,0,0,.25))}
@@ -50,17 +50,17 @@ html,body{margin:0;height:100%;background:#070b24;color:#fff;font-family:"Baloo 
 #bal:before{content:"";position:absolute;right:34px;top:-6px;border:6px solid transparent;border-top:0;border-bottom-color:var(--ink)}
 #bal.on{opacity:1;transform:none}
 /* palavra escondida */
-#palavra{left:24px;width:296px;top:248px;height:46px;display:flex;justify-content:flex-start;align-items:flex-end;gap:5px}
+#palavra{left:21px;right:21px;top:730px;height:46px;display:flex;justify-content:center;align-items:flex-end;gap:5px}
 .le{width:var(--w,32px);height:42px;border-radius:9px;background:rgba(255,255,255,.08);border-bottom:4px solid rgba(255,255,255,.55);display:grid;place-items:center;font-size:25px;font-weight:800;line-height:1}
 .le.sp{background:none;border:0;width:12px}
 .le.si{background:none;border:0}
 .le.ab{color:var(--y);border-bottom-color:var(--y);animation:abre .5s}
 .le.fim{color:#2fd27a;border-bottom-color:#2fd27a}
 @keyframes abre{40%{transform:translateY(-8px) scale(1.15)}}
-#dicaTxt{left:24px;width:296px;top:298px;font-size:14px;line-height:1.15;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-weight:700;color:rgba(255,255,255,.75)}
+#dicaTxt{left:21px;right:21px;top:780px;text-align:center;font-size:14px;line-height:1.15;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-weight:700;color:rgba(255,255,255,.75)}
 #dicaTxt b{color:var(--y)}
 /* rankings: duas linhas curtinhas */
-#rk{left:24px;width:296px;top:324px;display:grid;gap:5px}
+#rk{left:21px;right:21px;top:806px;display:grid;gap:5px}
 .rl{height:27px;display:flex;align-items:center;gap:7px;padding:0 10px;border-radius:99px;background:var(--glass);font-size:13px;font-weight:700;white-space:nowrap;overflow:hidden}
 .rl>i{font-style:normal;flex:none}
 .rl span{overflow:hidden;text-overflow:ellipsis}
@@ -68,12 +68,12 @@ html,body{margin:0;height:100%;background:#070b24;color:#fff;font-family:"Baloo 
 .rl b{color:var(--y)}
 .rl .vz{color:rgba(255,255,255,.6);font-weight:600}
 /* avisos */
-.toast{left:50%;top:408px;max-width:470px;display:flex;align-items:center;gap:9px;padding:7px 15px 7px 9px;border-radius:99px;background:var(--glass);border:1.5px solid rgba(255,210,31,.55);font-size:15px;font-weight:700;line-height:1.2;white-space:nowrap;transform:translate(-50%,-16px);opacity:0;transition:.35s;z-index:5}
+.toast{left:50%;top:442px;max-width:470px;display:flex;align-items:center;gap:9px;padding:7px 15px 7px 9px;border-radius:99px;background:var(--glass);border:1.5px solid rgba(255,210,31,.55);font-size:15px;font-weight:700;line-height:1.2;white-space:nowrap;transform:translate(-50%,-16px);opacity:0;transition:.35s;z-index:5}
 .toast span{overflow:hidden;text-overflow:ellipsis}
 .toast.on{transform:translate(-50%,0);opacity:1}
 .toast img{width:28px;height:28px;flex:none;object-fit:contain}
 .toast img[src=""]{display:none}
-.banner{left:40px;right:40px;top:480px;display:grid;place-content:center;text-align:center;opacity:0;transform:scale(.7);transition:.3s;pointer-events:none;z-index:6}
+.banner{left:40px;right:40px;top:520px;display:grid;place-content:center;text-align:center;opacity:0;transform:scale(.7);transition:.3s;pointer-events:none;z-index:6}
 .banner.on{opacity:1;transform:none}
 .banner>div{background:rgba(6,10,36,.92);padding:8px 22px 10px;border-radius:24px;border:2px solid rgba(255,210,31,.5)}
 .banner small{display:block;font-size:16px;font-weight:700;color:rgba(255,255,255,.8)}

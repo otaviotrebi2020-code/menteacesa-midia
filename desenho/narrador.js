@@ -47,8 +47,9 @@
     u.onend = fim; u.onerror = fim; setTimeout(fim, 9000 + t.length * 90); // garante que nunca trava
     try { sint.speak(u); } catch (_) { fim(); }
   };
+  const LIGADO = /voz/.test(location.hash); // voz desligada (só liga com #live-voz no link)
   const diz = (texto, p = 2) => {
-    if (!sint || !texto) return false;
+    if (!LIGADO || !sint || !texto) return false;
     if (p <= 1 && (falando || fila.length >= 1)) return false; // conversa só quando está quieto
     if (p === 2 && fila.length >= 3) return false;
     if (fila.length >= 5) fila.splice(fila.findIndex((f) => f.p < p), 1);
