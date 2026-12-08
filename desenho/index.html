@@ -63,6 +63,11 @@ html,body{margin:0;height:100%;background:#070b24;color:#fff;font-family:"Baloo 
 #rk{left:21px;width:298px;top:196px;height:180px;padding:9px 14px 8px;border-radius:18px;background:var(--glass);border:1.5px solid rgba(255,210,31,.35);display:flex;flex-direction:column}
 #rk h3{margin:0 0 3px;font-size:17px;font-weight:800;line-height:1.1}
 #rk h3 em{font-style:normal;color:var(--y)}
+#rk h3{display:flex;align-items:center;gap:6px}
+#rkT{margin-left:auto;padding:1px 9px;border-radius:99px;background:rgba(255,255,255,.1);font-size:13px;font-weight:800}
+.podio strong{font-size:38px!important}
+.podio .pts{color:var(--y)!important;font-weight:800!important}
+.podio .zera{margin-top:4px;font-size:13px!important;color:rgba(255,255,255,.65)!important}
 #rk ol{flex:1;margin:0;padding:0;list-style:none;font-size:15px;font-weight:700;line-height:1.5}
 #rk li{display:flex;gap:7px;white-space:nowrap}
 #rk li i{font-style:normal;width:22px;text-align:center;flex:none}
@@ -128,7 +133,7 @@ html,body{margin:0;height:100%;background:#070b24;color:#fff;font-family:"Baloo 
   <div class="ui" id="palavra"></div>
   <div class="ui" id="dicaTxt">Comente o que é o desenho!</div>
   <div class="ui" id="rk">
-    <h3>🏆 <em>Ranking</em></h3>
+    <h3>🏆 <em>Ranking</em><small id="rkT">⏱ 5:00</small></h3>
     <ol id="rkA"></ol>
     <div id="rkC"></div>
   </div>

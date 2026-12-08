@@ -10,6 +10,8 @@
 
   // tempos (s). A live chega uns 5–10 s atrasada pra quem assiste, por isso a rodada é longa.
   const T_DESENHO = 26, T_RODADA = 55, T_FIM = 7;
+  const T_RANK = +new URLSearchParams(location.search).get("rank") || 300, T_PODIO = 10; // a cada 5 min mostra os campeões e zera o ranking
+  let rankFim = performance.now() + T_RANK * 1000;
 
   // ---------------------------------------------------------------- palco e quadro
   const stage = $("stage"), cv = $("tela"), ctx = cv.getContext("2d"), fx = $("fx"), fctx = fx.getContext("2d");
@@ -117,6 +119,17 @@
     if (ganhadores.length) { masc("pula"); fogos(1); }
     desenhaRanking();
   };
+
+  // ---------------------------------------------------------------- ranking de 5 minutos
+  const podio = () => {
+    estado = "p"; tLeft = T_PODIO;
+    const a = topN(pts, 3), med = ["🥇", "🥈", "🥉"];
+    $("banner").innerHTML = `<div class="podio"><small>🏆 Campeões dos 5 minutos</small><strong>🥇 ${esc(a[0][0])}</strong><small class="pts">${a[0][1]} pontos</small>` +
+      (a.length > 1 ? `<small>${a.slice(1).map(([u, p], i) => `${med[i + 1]} ${esc(u)} · ${p}`).join("&nbsp;&nbsp;&nbsp;")}</small>` : "") + `<small class="zera">O ranking vai zerar. Bora de novo!</small></div>`;
+    $("banner").classList.add("on"); Som.fim(true); fogos(5); masc("pula"); voz("fim1", 3);
+  };
+  const zeraRanking = () => { pts.clear(); curt.clear(); rankFim = performance.now() + T_RANK * 1000; desenhaRanking(); };
+  const relogio = () => { const s = Math.max(0, Math.ceil((rankFim - performance.now()) / 1000)); $("rkT").textContent = `⏱ ${Math.floor(s / 60)}:${String(s % 60).padStart(2, "0")}`; };
 
   // ---------------------------------------------------------------- narrador (voz) — ver narrador.js
   const N = window.Narrador;
@@ -304,9 +317,14 @@
       }
       if (curtRecentes.size && pode("curt", 40)) { const [u] = [...curtRecentes.entries()].sort((a, b) => b[1] - a[1])[0]; curtRecentes = new Map(); voz("curtidas", 1); }
       if (tLeft <= 0) fimRodada(false);
-    } else if (tLeft <= 0) { $("banner").classList.remove("on"); novaRodada(); }
+    } else if (tLeft <= 0) {
+      if (estado === "p") zeraRanking();
+      $("banner").classList.remove("on"); novaRodada();
+    }
+    // deu 5 minutos: mostra os campeões na hora e zera o ranking
+    if (estado !== "p" && now >= rankFim) { if (pts.size) { $("caneta").classList.add("off"); podio(); } else zeraRanking(); }
     if (tick > 0.1) {
-      tick = 0;
+      tick = 0; relogio();
       const frac = Math.max(0, tLeft / (estado === "d" ? T_RODADA : T_FIM));
       tf.style.width = frac * 100 + "%"; tb.className = "ui" + (estado === "d" && tLeft < 8 ? " late" : "");
     }
