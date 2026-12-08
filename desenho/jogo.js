@@ -13,7 +13,7 @@
 
   // ---------------------------------------------------------------- palco e quadro
   const stage = $("stage"), cv = $("tela"), ctx = cv.getContext("2d"), fx = $("fx"), fctx = fx.getContext("2d");
-  const QW = 484, QH = 330, LADO = 300, OX = (QW - LADO) / 2 - 20, OY = (QH - LADO) / 2;
+  const QW = 498, QH = 288, LADO = 268, OX = (QW - LADO) / 2 - 22, OY = (QH - LADO) / 2;
   let escala = 1, pr = 1;
   const fit = () => {
     escala = Math.min(innerWidth / 540, innerHeight / 960);
@@ -64,7 +64,7 @@
 
   const letras = () => [...cur.palavra].map((ch, i) => ({ ch, i, letra: /[A-ZÀ-Ü0-9]/i.test(ch) }));
   const desenhaPalavra = (fim) => {
-    const ls = letras(), n = ls.length, w = Math.max(18, Math.min(34, (484 - n * 5) / n));
+    const ls = letras(), n = ls.length, w = Math.max(14, Math.min(32, (296 - n * 5) / n));
     $("palavra").innerHTML = ls.map((l) => {
       if (l.ch === " ") return `<div class="le sp"></div>`;
       if (!l.letra) return `<div class="le si" style="--w:${w * 0.5}px">${esc(l.ch)}</div>`;
@@ -160,8 +160,9 @@
   const top3 = (m) => [...m.entries()].sort((a, b) => b[1] - a[1]).slice(0, 3);
   const desenhaRanking = () => {
     const a = top3(pts), c = top3(curt);
-    $("rkA").innerHTML = a.length ? a.map(([u, p], i) => `<li>${i + 1}º <span>${esc(u)}</span><b>${p}</b></li>`).join("") : `<li class="vz">Acerte um desenho pra entrar!</li>`;
-    $("rkC").innerHTML = c.length ? c.map(([u, p], i) => `<li>${i + 1}º <span>${esc(u)}</span><b>${p >= 1000 ? (p / 1000).toFixed(1).replace(".0", "") + "k" : p}</b></li>`).join("") : `<li class="vz">Curta a live pra entrar!</li>`;
+    const k = (p) => (p >= 1000 ? (p / 1000).toFixed(1).replace(".0", "") + "k" : p);
+    $("rkA").innerHTML = "<i>🏆</i>" + (a.length ? a.map(([u, p]) => `<span>${esc(u)} <b>${p}</b></span>`).join("") : `<span class="vz">Acerte o desenho e entre aqui!</span>`);
+    $("rkC").innerHTML = "<i>❤️</i>" + (c.length ? c.map(([u, p]) => `<span>${esc(u)} <b>${k(p)}</b></span>`).join("") : `<span class="vz">Curta a live e entre aqui!</span>`);
   };
   let rkT = 0;
   const rankingDepois = () => { if (!rkT) rkT = setTimeout(() => { rkT = 0; desenhaRanking(); }, 600); };
